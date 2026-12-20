@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "SkyGrid",
+    "slug": "pgpbl-reactnative",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/skygrid-icon.png",
+    "scheme": "pgpblreactnative",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#060B08",
+        "foregroundImage": "./assets/images/skygrid-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#060B08",
+          "image": "./assets/images/skygrid-splash.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "backgroundColor": "#060B08"
+  }
+}
