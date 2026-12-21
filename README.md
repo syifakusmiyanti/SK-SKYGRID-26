@@ -94,7 +94,7 @@ npx expo start
 |:---:|:---:|:---:|
 | <img src="screenshots/plan.png" width="230"> | <img src="screenshots/pre-flight.png" width="230"> | <img src="screenshots/post-flight.png" width="230"> |
 
-| Logs | Simpan & Ekspor Data | Contoh Laporan PDF |
+| Logs | Simpan & Ekspor Data | Contoh Report PDF |
 |:---:|:---:|:---:|
 | <img src="screenshots/log-project.png" width="230"> | <img src="screenshots/save-data.png" width="230"> | <img src="screenshots/report-example.png" width="230"> |
 
