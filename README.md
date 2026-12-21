@@ -2,9 +2,9 @@
 
 ### Mobile GIS Application for UAV Photogrammetry Mission Planning and Flight Logging
 
-Aplikasi Perencanaan Misi Fotogrametri UAV Berbasis Waypoint dan Manajemen Log Pre-Flight serta Post-Flight, Indonesia
+Aplikasi Perencanaan Misi Fotogrametri UAV Berbasis Waypoint dan Manajemen Log Pre-Flight serta Post-Flight
 
-_Dikembangkan oleh: [Nama] ([NIM] / SV / [NIU])_
+_Dikembangkan oleh: Syifa Kusmiyanti (24/535339/SV/24204)_
 
 ---
 
@@ -98,6 +98,3 @@ npx expo start
 |:---:|:---:|:---:|
 | <img src="screenshots/log-project.png" width="230"> | <img src="screenshots/save-data.png" width="230"> | <img src="screenshots/report-example.png" width="230"> |
 
-## Catatan
-
-Spesifikasi drone dan hasil perhitungan bersifat estimasi. Selalu ikuti regulasi penerbangan drone yang berlaku.
