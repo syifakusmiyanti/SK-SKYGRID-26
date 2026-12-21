@@ -5,6 +5,7 @@ import {
 } from 'react';
 
 import { DRONES, getDrone, type DroneProfile } from '@/constants/sky';
+import { useAuth } from '@/lib/auth-context';
 import { db, PATH, patchNode } from '@/lib/firebase';
 import type { LatLng, PlanParams } from '@/lib/flightplan';
 
@@ -15,6 +16,7 @@ export interface MissionRecord {
   droneName: string;
   polygon: { lat: number; lng: number }[];
   params: PlanParams;
+  note?: string;
   stats: {
     areaHa: number; gsdCm: number; photos: number; timeSec: number;
     distanceM: number; batteries: number; waypoints: number;
@@ -36,6 +38,8 @@ interface Ctx {
   setDroneId: (id: string) => void;
   pilot: string;
   setPilot: (name: string) => void;
+  pilot2: string;
+  setPilot2: (name: string) => void;
   settingsLoaded: boolean;
   coords: Coords | null;
   locStatus: 'idle' | 'ok' | 'denied' | 'error';
@@ -64,8 +68,11 @@ export const toLatLngs = (poly: { lat: number; lng: number }[] = []): LatLng[] =
   poly.map((p) => [p.lat, p.lng]);
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const uid = user?.uid ?? null;
   const [droneId, setDroneIdState] = useState(DRONES[0].id);
   const [pilot, setPilotState] = useState('');
+  const [pilot2, setPilot2State] = useState('');
   const [settingsLoaded, setLoaded] = useState(false);
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locStatus, setLocStatus] = useState<Ctx['locStatus']>('idle');
@@ -74,20 +81,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [missionId, setMissionId] = useState<string | null>(null);
   const [pendingMission, setPending] = useState<MissionRecord | null>(null);
 
-  // settings (pilot + drone terpilih) tersimpan di Firebase
+  // settings (pilot + drone terpilih) tersimpan per akun di Firebase
   useEffect(() => {
+    if (!uid) {
+      // logout → bersihkan state akun sebelumnya
+      setDroneIdState(DRONES[0].id);
+      setPilotState('');
+      setPilot2State('');
+      setLoaded(false);
+      setMissionId(null);
+      setPending(null);
+      return;
+    }
     const unsub = onValue(
       ref(db, PATH.settings),
       (snap) => {
         const v = snap.val();
         if (v?.droneId) setDroneIdState(v.droneId);
         if (typeof v?.pilot === 'string') setPilotState(v.pilot);
+        if (typeof v?.pilot2 === 'string') setPilot2State(v.pilot2);
         setLoaded(true);
       },
       () => setLoaded(true),
     );
     return () => unsub();
-  }, []);
+  }, [uid]);
 
   const setDroneId = useCallback((id: string) => {
     setDroneIdState(id);
@@ -96,6 +114,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setPilot = useCallback((name: string) => {
     setPilotState(name);
     patchNode(PATH.settings, { pilot: name }).catch(() => {});
+  }, []);
+
+  const setPilot2 = useCallback((name: string) => {
+    setPilot2State(name);
+    patchNode(PATH.settings, { pilot2: name }).catch(() => {});
   }, []);
 
   const refreshLocation = useCallback(async () => {
@@ -143,13 +166,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // izin lokasi & cuaca baru diminta setelah login
   useEffect(() => {
-    refreshLocation();
-  }, [refreshLocation]);
+    if (uid) refreshLocation();
+  }, [uid, refreshLocation]);
 
   useEffect(() => {
-    fetchWeather(coords ?? DEFAULT_COORDS);
-  }, [coords, fetchWeather]);
+    if (uid) fetchWeather(coords ?? DEFAULT_COORDS);
+  }, [uid, coords, fetchWeather]);
 
   const refreshWeather = useCallback(() => {
     fetchWeather(coords ?? DEFAULT_COORDS);
@@ -157,12 +181,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(
     () => ({
-      drone: getDrone(droneId), setDroneId, pilot, setPilot, settingsLoaded,
+      drone: getDrone(droneId), setDroneId, pilot, setPilot, pilot2, setPilot2, settingsLoaded,
       coords, locStatus, refreshLocation, weather, weatherLoading, refreshWeather,
       missionId, setMissionId,
       pendingMission, openMission: setPending, consumeMission: () => setPending(null),
     }),
-    [droneId, setDroneId, pilot, setPilot, settingsLoaded, coords, locStatus,
+    [droneId, setDroneId, pilot, setPilot, pilot2, setPilot2, settingsLoaded, coords, locStatus,
       refreshLocation, weather, weatherLoading, refreshWeather, missionId, pendingMission],
   );
 

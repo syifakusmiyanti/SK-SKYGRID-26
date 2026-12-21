@@ -1,3 +1,4 @@
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import { Keyboard, LayoutAnimation, Platform, Pressable, UIManager, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,15 +11,14 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
-  index: { label: 'Home', icon: 'view-dashboard-outline' },
+  home: { label: 'Home', icon: 'view-dashboard-outline' },
   plan: { label: 'Plan', icon: 'map-marker-path' },
   preflight: { label: 'Pre-Flight', icon: 'airplane-takeoff' },
   postflight: { label: 'Post-Flight', icon: 'airplane-landing' },
   logs: { label: 'Logs', icon: 'history' },
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function TabBar({ state, navigation }: any) {
+export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const [kb, setKb] = useState(false);
 
@@ -44,14 +44,13 @@ export default function TabBar({ state, navigation }: any) {
           padding: 7, gap: 4, borderWidth: 1, borderColor: C.border,
           shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 14,
         }}>
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        {state.routes.map((route: any, index: number) => {
+        {state.routes.map((route, index) => {
           const meta = TABS[route.name];
           if (!meta) return null;
           const focused = state.index === index;
           const onPress = () => {
-            const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+            const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!focused && !e.defaultPrevented) navigateToTab(route.key);
           };
           return (
             <Pressable

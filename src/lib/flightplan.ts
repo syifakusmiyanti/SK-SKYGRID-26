@@ -164,18 +164,28 @@ export function fmtDist(m: number) {
   return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
 }
 
+const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function toKML(name: string, polygon: LatLng[], waypoints: LatLng[], altitude: number) {
   const ring = [...polygon, polygon[0]].map((p) => `${p[1]},${p[0]},0`).join(' ');
   const path = waypoints.map((p) => `${p[1]},${p[0]},${altitude}`).join(' ');
   const wps = waypoints
     .map(
       (p, i) =>
-        `<Placemark><name>WP${i + 1}</name><Point><altitudeMode>relativeToGround</altitudeMode><coordinates>${p[1]},${p[0]},${altitude}</coordinates></Point></Placemark>`,
+        `<Placemark><name>WP${i + 1}</name><styleUrl>#wp</styleUrl><Point><altitudeMode>relativeToGround</altitudeMode><coordinates>${p[1]},${p[0]},${altitude}</coordinates></Point></Placemark>`,
     )
-    .join('');
+    .join('\n');
+  const n = xml(name);
   return `<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${name}</name>
-<Placemark><name>Area</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${ring}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
-<Placemark><name>Jalur Terbang</name><LineString><altitudeMode>relativeToGround</altitudeMode><coordinates>${path}</coordinates></LineString></Placemark>
-${wps}</Document></kml>`;
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+<name>${n}</name>
+<Style id="area"><LineStyle><color>ff5bf5b8</color><width>3</width></LineStyle><PolyStyle><color>405bf5b8</color></PolyStyle></Style>
+<Style id="route"><LineStyle><color>fff8bd38</color><width>3</width></LineStyle></Style>
+<Style id="wp"><IconStyle><scale>0.6</scale></IconStyle></Style>
+<Placemark><name>Area ${n}</name><styleUrl>#area</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>${ring}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark><name>Jalur Terbang ${altitude} m</name><styleUrl>#route</styleUrl><LineString><altitudeMode>relativeToGround</altitudeMode><coordinates>${path}</coordinates></LineString></Placemark>
+${wps}
+</Document>
+</kml>`;
 }

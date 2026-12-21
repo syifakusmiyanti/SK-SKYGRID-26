@@ -1,37 +1,43 @@
-import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import { C } from '@/constants/sky';
 import { Txt } from '@/components/sky/ui';
+import { C } from '@/constants/sky';
 
-/** Logo SkyGrid: drone quad-rotor dengan lensa di tengah */
+/**
+ * Logo SkyGrid — bingkai survey (4 siku) + jalur terbang berbentuk "S"
+ * (pola lawnmower: lurus → putar balik → lurus), titik awal terisi & titik akhir berongga.
+ */
 export function LogoMark({ size = 64 }: { size?: number }) {
-  const rotors: [number, number][] = [[22, 22], [78, 22], [22, 78], [78, 78]];
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      {rotors.map(([x, y], i) => (
-        <Circle key={i} cx={x} cy={y} r={15} stroke={C.lime} strokeWidth={4.5} fill="none" />
-      ))}
-      {rotors.map(([x, y], i) => (
-        <Line
-          key={`a${i}`}
-          x1={x + (x < 50 ? 10.6 : -10.6)} y1={y + (y < 50 ? 10.6 : -10.6)}
-          x2={x < 50 ? 41 : 59} y2={y < 50 ? 41 : 59}
-          stroke={C.text} strokeWidth={5.5} strokeLinecap="round"
-        />
-      ))}
-      <Rect x={37} y={37} width={26} height={26} rx={9} fill={C.lime} />
-      <Circle cx={50} cy={50} r={6.5} fill={C.bg} />
-      <Circle cx={50} cy={50} r={2.4} fill={C.lime} />
+      <Path
+        d="M8 28V8H28 M72 8H92V28 M92 72V92H72 M28 92H8V72"
+        stroke={C.lime} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" fill="none"
+      />
+      <Path
+        d="M70 33H34A9 9 0 0 0 34 51H66A9 9 0 0 1 66 69H30"
+        stroke={C.text} strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" fill="none"
+      />
+      <Circle cx={70} cy={33} r={6} fill={C.lime} />
+      <Circle cx={30} cy={69} r={6} fill={C.bg} stroke={C.lime} strokeWidth={3.5} />
     </Svg>
   );
 }
 
-export function Wordmark({ size = 28 }: { size?: number }) {
+/** SKY putih + GRID lime, huruf lebar (Unbounded) */
+export function Wordmark({ size = 24, tagline }: { size?: number; tagline?: boolean }) {
   return (
-    <View style={{ flexDirection: 'row' }}>
-      <Txt weight="bold" size={size} style={{ letterSpacing: -0.5 }}>Sky</Txt>
-      <Txt weight="bold" size={size} color={C.lime} style={{ letterSpacing: -0.5 }}>Grid</Txt>
+    <View>
+      <View style={{ flexDirection: 'row' }}>
+        <Txt weight="display" size={size} style={{ letterSpacing: size * 0.04 }}>SKY</Txt>
+        <Txt weight="display" size={size} color={C.lime} style={{ letterSpacing: size * 0.04 }}>GRID</Txt>
+      </View>
+      {tagline ? (
+        <Txt size={Math.max(9, size * 0.34)} color={C.sub} weight="med" style={{ letterSpacing: size * 0.18, marginTop: 4 }}>
+          AERIAL SURVEY SUITE
+        </Txt>
+      ) : null}
     </View>
   );
 }

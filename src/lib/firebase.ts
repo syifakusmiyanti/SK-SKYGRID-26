@@ -1,6 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp } from 'firebase/app';
+import * as FirebaseAuth from 'firebase/auth';
 import { getDatabase, onValue, push, ref, remove, set, update } from 'firebase/database';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 // Config yang sama dengan project PGPBL kamu. Ganti kalau mau pakai Firebase project lain.
 const firebaseConfig = {
@@ -16,12 +19,39 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 
-/** Semua data SkyGrid disimpan di bawah node `drone/` */
+function makeAuth() {
+  if (Platform.OS === 'web') return FirebaseAuth.getAuth(app);
+  try {
+    // login tersimpan di perangkat (AsyncStorage) → tidak perlu login ulang tiap buka app
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const persistence = (FirebaseAuth as any).getReactNativePersistence(AsyncStorage);
+    return FirebaseAuth.initializeAuth(app, { persistence });
+  } catch {
+    return FirebaseAuth.getAuth(app); // sudah diinisialisasi (fast refresh)
+  }
+}
+export const auth = makeAuth();
+
+let activeUid = '_';
+/** dipanggil AuthProvider setiap status login berubah */
+export const setActiveUid = (uid: string | null) => {
+  activeUid = uid ?? '_';
+};
+export const userRoot = (uid: string) => `skygrid/users/${uid}`;
+
+/**
+ * Struktur database (mudah dijelaskan):
+ * skygrid/users/<uid>/profile   → nama, email, waktu daftar
+ * skygrid/users/<uid>/settings  → pilot 1, pilot 2, drone aktif
+ * skygrid/users/<uid>/missions  → rencana terbang
+ * skygrid/users/<uid>/flights   → log pre-flight & post-flight (+ tanda tangan)
+ */
 export const PATH = {
-  missions: 'drone/missions',
-  flights: 'drone/flights',
-  settings: 'drone/settings',
-} as const;
+  get missions() { return `${userRoot(activeUid)}/missions`; },
+  get flights() { return `${userRoot(activeUid)}/flights`; },
+  get settings() { return `${userRoot(activeUid)}/settings`; },
+  get profile() { return `${userRoot(activeUid)}/profile`; },
+};
 
 // Realtime DB menolak nilai `undefined` → bersihkan dulu
 const clean = <T,>(v: T): T => JSON.parse(JSON.stringify(v));

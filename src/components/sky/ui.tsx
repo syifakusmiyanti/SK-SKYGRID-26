@@ -23,8 +23,8 @@ export function Txt({
 
 /* ───────── Layar dengan background gradient ───────── */
 export function Screen({
-  children, scroll = true, contentStyle,
-}: { children: ReactNode; scroll?: boolean; contentStyle?: StyleProp<ViewStyle> }) {
+  children, scroll = true, contentStyle, scrollEnabled = true,
+}: { children: ReactNode; scroll?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollEnabled?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -38,6 +38,7 @@ export function Screen({
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView
+            scrollEnabled={scrollEnabled}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
@@ -170,15 +171,55 @@ export function Stat({
   label, value, unit, icon, color = C.lime,
 }: { label: string; value: string | number; unit?: string; icon?: IconName; color?: string }) {
   return (
-    <View style={{ flex: 1, minWidth: 90 }}>
+    <View style={{ flex: 1, minWidth: 0 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
         {icon ? <MaterialCommunityIcons name={icon} size={13} color={color} /> : null}
-        <Txt size={11} color={C.sub}>{label}</Txt>
+        <Txt size={11} color={C.sub} numberOfLines={1} style={{ flexShrink: 1 }}>{label}</Txt>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
-        <Txt weight="bold" size={20}>{value}</Txt>
-        {unit ? <Txt size={11} color={C.sub} style={{ marginBottom: 3 }}>{unit}</Txt> : null}
+      <Txt weight="bold" size={19} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+        {value}
+        {unit ? <Txt size={11} color={C.sub}> {unit}</Txt> : null}
+      </Txt>
+    </View>
+  );
+}
+
+/** Bagian bernomor (alur langkah 1-2-3…) */
+export function Step({
+  n, title, done, right, children,
+}: { n: number; title: string; done?: boolean; right?: ReactNode; children: ReactNode }) {
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View
+          style={{
+            width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: done ? C.lime : 'rgba(255,255,255,0.1)',
+          }}>
+          {done ? (
+            <MaterialCommunityIcons name="check" size={16} color="#0A1408" />
+          ) : (
+            <Txt size={12} weight="bold" color={C.sub}>{n}</Txt>
+          )}
+        </View>
+        <Txt weight="semi" size={16} style={{ flex: 1 }}>{title}</Txt>
+        {right}
       </View>
+      {children}
+    </View>
+  );
+}
+
+/** Bar aksi melayang di atas tab bar */
+export function StickyBar({ children }: { children: ReactNode }) {
+  return (
+    <View
+      style={{
+        position: 'absolute', left: 12, right: 12, bottom: TAB_H + 4, borderRadius: 22, padding: 10,
+        flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(10,18,13,0.96)',
+        borderWidth: 1, borderColor: C.border,
+      }}>
+      {children}
     </View>
   );
 }

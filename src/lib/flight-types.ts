@@ -18,6 +18,8 @@ export interface PostRecord {
     photos?: number; batteryLeft?: number; batteriesUsed?: number;
   };
   coveragePct?: number;
+  signatures?: { pic?: { d: string; w: number; h: number }; obs?: { d: string; w: number; h: number } };
+  signedAt?: number;
   notes: string;
   rating: number;
   score: number;
@@ -34,6 +36,7 @@ export interface FlightRecord {
   droneId: string;
   droneName: string;
   pilot: string;
+  pilot2?: string;
   status: 'pre_ok' | 'pre_nogo' | 'completed';
   pre?: PreRecord;
   post?: PostRecord;

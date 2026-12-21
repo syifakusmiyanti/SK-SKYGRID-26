@@ -20,10 +20,12 @@ export const C = {
 } as const;
 
 export const F = {
-  reg: 'Poppins_400Regular',
-  med: 'Poppins_500Medium',
-  semi: 'Poppins_600SemiBold',
-  bold: 'Poppins_700Bold',
+  reg: 'SpaceGrotesk_400Regular',
+  med: 'SpaceGrotesk_500Medium',
+  semi: 'SpaceGrotesk_600SemiBold',
+  bold: 'SpaceGrotesk_700Bold',
+  display: 'Unbounded_700Bold',
+  displayM: 'Unbounded_500Medium',
 } as const;
 
 /** tinggi area tab bar melayang (dipakai sebagai padding bawah tiap layar) */

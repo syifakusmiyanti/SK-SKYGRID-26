@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
 import DroneMap from '@/components/sky/DroneMap';
 import type { MapEvent, MapHandle, MapLayer } from '@/components/sky/map-types';
 import { Btn, Icon, IconBtn, Stepper, Txt, useToast } from '@/components/sky/ui';
-import { C, MAX_ALT_REGULATION, TAB_H } from '@/constants/sky';
+import { C, F, MAX_ALT_REGULATION, TAB_H } from '@/constants/sky';
 import { toLatLngs, useApp, type MissionRecord } from '@/lib/app-context';
 import { PATH, saveRecord } from '@/lib/firebase';
+import { kmlFromPlan, shareKML } from '@/lib/export';
 import {
-  buildPlan, DEFAULT_PARAMS, fmtArea, fmtDist, fmtTime, toKML, type LatLng, type PlanParams,
+  buildPlan, DEFAULT_PARAMS, fmtArea, fmtDist, fmtTime, type LatLng, type PlanParams,
 } from '@/lib/flightplan';
 
 const LAYERS: MapLayer[] = ['sat', 'dark', 'street'];
@@ -165,10 +166,15 @@ export default function PlanScreen() {
   };
 
   const exportKML = async () => {
-    if (!plan) return show('Belum ada jalur untuk di-export', C.amber);
+    const kml = kmlFromPlan(name, polygon, params, drone.id);
+    if (!kml) return show('Belum ada jalur untuk di-export', C.amber);
     try {
-      await Share.share({ title: `${name}.kml`, message: toKML(name, polygon, plan.waypoints, params.altitude) });
-    } catch { /* dibatalkan */ }
+      const r = await shareKML(name, kml);
+      if (r === 'unavailable') show('Fitur share tidak tersedia di perangkat ini', C.amber);
+      else if (r === 'saved') show('File .kml terunduh ✓');
+    } catch {
+      show('Gagal membuat file KML', C.red);
+    }
   };
 
   return (
@@ -299,7 +305,7 @@ const styles = StyleSheet.create({
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 46,
     borderRadius: 16, backgroundColor: 'rgba(10,18,13,0.88)', borderWidth: 1, borderColor: C.border,
   },
-  nameInput: { flex: 1, color: C.text, fontFamily: 'Poppins_500Medium', fontSize: 14, padding: 0 },
+  nameInput: { flex: 1, color: C.text, fontFamily: F.med, fontSize: 14, padding: 0 },
   droneChip: {
     maxWidth: 130, height: 46, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12,
     borderRadius: 16, backgroundColor: 'rgba(10,18,13,0.88)', borderWidth: 1, borderColor: C.border,
